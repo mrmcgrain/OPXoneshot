@@ -3250,6 +3250,11 @@ class WiFiScanner:
         except FileNotFoundError:
             self.STORED = []
 
+    def scanNetworks(self) -> list[dict]:
+        """Return scanned networks as a list without prompting for a target."""
+        networks = self._iwScanner()
+        return list(networks.values()) if isinstance(networks, dict) else []
+
     def promptNetwork(self) -> tuple[str, dict] | None:
         """Prompts the user to select a network from the available WPS networks."""
 
@@ -4005,6 +4010,9 @@ class Initialize:
         self._cleanup()
 
 
+# Preserve this module's constructor before the next Initialize definition.
+src.wps.connection.Initialize = Initialize
+
 # ============================================================================
 # SOURCE: src/wps/bruteforce.py
 # ============================================================================
@@ -4204,6 +4212,9 @@ class Initialize:
             if args.loop:
                 raise KeyboardInterrupt from e
 
+
+# Bind explicitly rather than relying on the shared-global namespace fallback.
+src.wps.bruteforce.Initialize = Initialize
 
 # ============================================================================
 # SOURCE: ose.py
